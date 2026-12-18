@@ -63,7 +63,7 @@ class QrAbsensiController extends Controller
     public function tutup(Request $request, SesiAbsensi $sesi)
     {
         $this->milikDosen($request, $sesi);
-        $sesi->update(['status' => 'selesai', 'berakhir_at' => now()]);
+        $sesi->update(['status' => 'ditutup', 'berakhir_at' => now()]);
         return redirect()->route('dosen.qr.index')->with('success', 'Sesi absensi ditutup.');
     }
 
@@ -76,33 +76,86 @@ class QrAbsensiController extends Controller
 
     public function scan(Request $request)
     {
-        $data = $request->validate(['qr' => 'required|string|max:300']);
-        $parts = explode(':', trim($data['qr']));
-        if (count($parts) !== 3 || !ctype_digit($parts[0]) || !ctype_digit($parts[1]) || !preg_match('/^[a-f0-9]{64}$/', $parts[2])) {
-            throw ValidationException::withMessages(['qr' => 'Format QR tidak valid.']);
-        }
-        [$id, $slot, $signature] = $parts;
+        $data = $request->validate([
+            'qr' => ['nullable', 'string', 'max:300', 'required_without:token'],
+            'token' => ['nullable', 'string', 'max:300', 'required_without:qr'],
+        ], [
+            'qr.required_without' => 'QR wajib diisi.',
+            'token.required_without' => 'Token QR wajib diisi.',
+        ]);
+
+        $inputKey = filled($data['qr'] ?? null) ? 'qr' : 'token';
         $mahasiswa = Mahasiswa::where('user_id', $request->user()->id)->firstOrFail();
-        DB::transaction(function () use ($id, $slot, $signature, $mahasiswa) {
-            $sesi = SesiAbsensi::whereKey($id)->lockForUpdate()->first();
-            if (!$sesi || $sesi->kelas_id !== $mahasiswa->kelas_id || $sesi->status !== 'aktif'
-                || !now()->betweenIncluded($sesi->mulai_at, $sesi->berakhir_at)) {
-                throw ValidationException::withMessages(['qr' => 'Sesi tidak aktif atau bukan kelas Anda.']);
+
+        $result = DB::transaction(function () use ($data, $inputKey, $mahasiswa) {
+            if ($inputKey === 'qr') {
+                $parts = explode(':', trim($data['qr']));
+                if (count($parts) !== 3 || !ctype_digit($parts[0]) || !ctype_digit($parts[1]) || !preg_match('/^[a-f0-9]{64}$/', $parts[2])) {
+                    throw ValidationException::withMessages(['qr' => 'Format QR tidak valid.']);
+                }
+                [$id, $slot, $signature] = $parts;
+                $sesi = SesiAbsensi::whereKey($id)->lockForUpdate()->first();
+                if (! $sesi) {
+                    throw ValidationException::withMessages(['qr' => 'Sesi tidak ditemukan.']);
+                }
+            } else {
+                $sesi = SesiAbsensi::where('token_hash', hash('sha256', $data['token']))->lockForUpdate()->first();
+                if (! $sesi) {
+                    throw ValidationException::withMessages(['token' => 'Token QR tidak valid.']);
+                }
             }
-            $currentSlot = intdiv(now()->timestamp, 15);
-            if ((int) $slot !== $currentSlot) {
-                throw ValidationException::withMessages(['qr' => 'QR kedaluwarsa. Silakan scan QR terbaru.']);
+
+            if ($sesi->kelas_id !== $mahasiswa->kelas_id) {
+                abort(403, 'Sesi absensi ini bukan untuk kelas Anda.');
             }
-            $expected = hash_hmac('sha256', $sesi->id . ':' . $slot, $sesi->token_hash . config('app.key'));
-            if (!hash_equals($expected, $signature)) {
-                throw ValidationException::withMessages(['qr' => 'QR tidak sah.']);
+            if ($sesi->status !== 'aktif' || ! now()->betweenIncluded($sesi->mulai_at, $sesi->berakhir_at)) {
+                throw ValidationException::withMessages([$inputKey => 'Sesi absensi sudah ditutup atau tidak aktif.']);
             }
-            if (Absensi::where('sesi_absensi_id', $sesi->id)->where('mahasiswa_id', $mahasiswa->id)->exists()) {
-                throw ValidationException::withMessages(['qr' => 'Anda sudah absen pada sesi ini.']);
+            if ($inputKey === 'qr') {
+                $currentSlot = intdiv(now()->timestamp, 15);
+                if ((int) $slot !== $currentSlot) {
+                    throw ValidationException::withMessages(['qr' => 'QR kedaluwarsa. Silakan scan QR terbaru.']);
+                }
+                $expected = hash_hmac('sha256', $sesi->id . ':' . $slot, $sesi->token_hash . config('app.key'));
+                if (! hash_equals($expected, $signature)) {
+                    throw ValidationException::withMessages(['qr' => 'QR tidak sah.']);
+                }
             }
-            Absensi::create(['sesi_absensi_id' => $sesi->id, 'mahasiswa_id' => $mahasiswa->id,
-                'waktu_absen' => now(), 'status' => 'hadir']);
+
+            $existing = Absensi::where('sesi_absensi_id', $sesi->id)
+                ->where('mahasiswa_id', $mahasiswa->id)
+                ->first();
+            if ($existing) {
+                return ['conflict' => $existing->load('sesiAbsensi.kelas')];
+            }
+
+            $absensi = Absensi::create([
+                'sesi_absensi_id' => $sesi->id,
+                'mahasiswa_id' => $mahasiswa->id,
+                'waktu_absen' => now(),
+                'status' => 'hadir',
+            ]);
+
+            return ['absensi' => $absensi->load('sesiAbsensi.kelas')];
         });
+
+        if (isset($result['conflict'])) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Anda sudah melakukan absensi pada sesi ini.',
+                    'data' => $result['conflict'],
+                ], 409);
+            }
+            throw ValidationException::withMessages([$inputKey => 'Anda sudah absen pada sesi ini.']);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Absensi berhasil dicatat.',
+                'data' => $result['absensi'],
+            ], 201);
+        }
+
         return redirect()->route('mahasiswa.qr.index')->with('success', 'Absensi berhasil dicatat!');
     }
 }

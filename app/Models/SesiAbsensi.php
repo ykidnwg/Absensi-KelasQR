@@ -2,13 +2,18 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SesiAbsensi extends Model
 {
+    use HasFactory;
+
     protected $table = 'sesi_absensi';
 
     protected $fillable = ['kelas_id', 'judul', 'mulai_at', 'berakhir_at', 'token_hash', 'status'];
+
+    protected $hidden = ['token_hash'];
 
     protected function casts(): array
     {

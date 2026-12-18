@@ -106,6 +106,10 @@ class MahasiswaController extends Controller
 
     public function destroy(Mahasiswa $mahasiswa)
     {
+        if ($mahasiswa->absensi()->exists()) {
+            return back()->withErrors(['mahasiswa' => 'Data mahasiswa tidak dapat dihapus karena memiliki riwayat absensi.']);
+        }
+
         DB::transaction(function () use ($mahasiswa) {
             $user = $mahasiswa->user;
             $mahasiswa->delete();

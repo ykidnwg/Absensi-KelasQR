@@ -333,7 +333,7 @@
 
         <div class="brand">
             <div class="brand-icon">H</div>
-            <div class="brand-name">hadirin<span>.</span></div>
+            <div class="brand-name">hadiriin<span>.</span></div>
         </div>
 
         <div class="hero">
@@ -368,7 +368,7 @@
 
             <div class="welcome">WELCOME BACK!</div>
 
-            <h2>Login ke Hadirin</h2>
+            <h2>Login ke Hadiriin</h2>
 
             <p class="login-description">
                 Masuk ke akunmu untuk melanjutkan aktivitas kehadiran.
@@ -428,7 +428,7 @@
                 </div>
 
                 <button type="submit" class="submit-btn">
-                    Masuk ke Hadirin <span>→</span>
+                    Masuk ke Hadiriin <span>→</span>
                 </button>
             </form>
 

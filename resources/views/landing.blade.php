@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hadirin — UI/UX Prototype</title>
+  <title>Hadiriin — UI/UX Prototype</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@
   <main class="app-shell">
     <section class="landing-page" id="landingPage">
       <nav class="landing-nav">
-        <div class="brand"><span class="brand-mark">H<span>.</span></span><span>hadirin</span></div>
+        <div class="brand"><span class="brand-mark">H<span>.</span></span><span>hadiriin</span></div>
         <span class="landing-status"><i></i> SISTEM ABSENSI DIGITAL</span>
         <button class="landing-login" id="openLoginTop">Masuk <span>↗</span></button>
       </nav>

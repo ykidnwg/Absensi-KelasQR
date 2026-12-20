@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Absensi extends Model
 {
+    use HasFactory;
+
     protected $table = 'absensi';
 
-    protected $fillable = ['sesi_absensi_id', 'mahasiswa_id', 'waktu_absen', 'status'];
+    protected $fillable = ['sesi_absensi_id', 'mahasiswa_id', 'waktu_absen', 'status', 'keterangan'];
 
     protected function casts(): array
     {

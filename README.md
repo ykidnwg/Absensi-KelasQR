@@ -59,8 +59,11 @@ sepuluh mahasiswa. Akun contohnya bisa dilihat di
 
 ## Anggota Kelompok
 
-- Muhamad Wildan Mubarok — 20240040017 (backend)
-- [Nama anggota 2] — [NIM] ([bagian])
-- [Nama anggota 3] — [NIM] ([bagian])
-- [Nama anggota 4] — [NIM] ([bagian])
-- [Nama anggota 5] — [NIM] ([bagian])
+- Muhamad Wildan Mubarok — 20240040017
+- Wulandari Meilani Putri — 20240040016
+- Alifia Sandra — 20240040169
+- M. Rizki Aulian — 20240040076
+- Yuli Nur Anggraeni — 20240040033
+- Dimas Budi Santoso — 20240040002
+
+

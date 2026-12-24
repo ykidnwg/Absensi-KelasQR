@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'landing')->name('home');
 
+Route::get('/api/absensi', [AbsensiController::class, 'apiIndex'])
+    ->middleware('role:admin,dosen,mahasiswa')
+    ->name('api.absensi.index');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'create'])->name('login');
     Route::post('/login', [AuthController::class, 'store'])->name('login.store');

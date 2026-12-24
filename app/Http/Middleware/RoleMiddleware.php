@@ -11,12 +11,27 @@ class RoleMiddleware
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
+        $wantsJson = $request->is('api/*') || $request->expectsJson();
 
         if (! $user) {
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated.',
+                ], 401);
+            }
+
             return redirect()->route('login');
         }
 
         if (! in_array($user->role, $roles, true)) {
+            if ($wantsJson) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Anda tidak memiliki akses ke halaman ini.',
+                ], 403);
+            }
+
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

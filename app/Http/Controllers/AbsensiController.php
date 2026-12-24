@@ -29,6 +29,107 @@ class AbsensiController extends Controller
         return response()->json(['data' => $absensi]);
     }
 
+    public function apiIndex(Request $request)
+    {
+        $data = $request->validate([
+            'status' => ['nullable', Rule::in(self::STATUSES)],
+            'kelas_id' => ['nullable', 'integer', 'exists:kelas,id'],
+            'mahasiswa_id' => ['nullable', 'integer', 'exists:mahasiswa,id'],
+            'sesi_absensi_id' => ['nullable', 'integer', 'exists:sesi_absensi,id'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => [
+                'nullable',
+                'date',
+                Rule::when($request->filled('tanggal_mulai'), ['after_or_equal:tanggal_mulai']),
+            ],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        $user = $request->user();
+        $mahasiswaLogin = null;
+
+        if ($user->role === 'dosen') {
+            if (isset($data['kelas_id'])
+                && ! $user->kelasDiampu()->whereKey($data['kelas_id'])->exists()) {
+                abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+            }
+
+            if (isset($data['mahasiswa_id'])
+                && ! Mahasiswa::whereKey($data['mahasiswa_id'])
+                    ->whereHas('kelas', fn ($kelas) => $kelas->where('dosen_id', $user->id))
+                    ->exists()) {
+                abort(403, 'Anda tidak memiliki akses ke data absensi mahasiswa ini.');
+            }
+        }
+
+        if ($user->role === 'mahasiswa') {
+            $mahasiswaLogin = Mahasiswa::where('user_id', $user->id)->first();
+            if (! $mahasiswaLogin) {
+                abort(403, 'Data mahasiswa untuk akun ini tidak ditemukan.');
+            }
+
+            if (isset($data['mahasiswa_id']) && (int) $data['mahasiswa_id'] !== $mahasiswaLogin->id) {
+                abort(403, 'Anda tidak memiliki akses ke data absensi mahasiswa lain.');
+            }
+
+            if (isset($data['kelas_id']) && (int) $data['kelas_id'] !== $mahasiswaLogin->kelas_id) {
+                abort(403, 'Anda tidak memiliki akses ke kelas ini.');
+            }
+        }
+
+        $filteredQuery = Absensi::query()
+            ->when($user->role === 'dosen', fn ($query) => $query
+                ->whereHas('sesiAbsensi.kelas', fn ($kelas) => $kelas->where('dosen_id', $user->id)))
+            ->when($mahasiswaLogin, fn ($query) => $query
+                ->where('mahasiswa_id', $mahasiswaLogin->id))
+            ->when($data['kelas_id'] ?? null, fn ($query, $kelasId) => $query
+                ->whereHas('sesiAbsensi', fn ($sesi) => $sesi->where('kelas_id', $kelasId)))
+            ->when($data['mahasiswa_id'] ?? null, fn ($query, $mahasiswaId) => $query
+                ->where('mahasiswa_id', $mahasiswaId))
+            ->when($data['sesi_absensi_id'] ?? null, fn ($query, $sesiId) => $query
+                ->where('sesi_absensi_id', $sesiId))
+            ->when($data['status'] ?? null, fn ($query, $status) => $query
+                ->where('status', $status))
+            ->when($data['search'] ?? null, fn ($query, $search) => $query
+                ->whereHas('mahasiswa', fn ($mahasiswa) => $mahasiswa
+                    ->where('nim', 'like', "%{$search}%")
+                    ->orWhereHas('user', fn ($user) => $user->where('name', 'like', "%{$search}%"))))
+            ->when($data['tanggal_mulai'] ?? null, fn ($query, $tanggal) => $query
+                ->whereDate('waktu_absen', '>=', $tanggal))
+            ->when($data['tanggal_selesai'] ?? null, fn ($query, $tanggal) => $query
+                ->whereDate('waktu_absen', '<=', $tanggal));
+
+        $summary = [
+            'total' => (clone $filteredQuery)->count(),
+            'hadir' => (clone $filteredQuery)->where('status', 'hadir')->count(),
+            'tidak_hadir' => (clone $filteredQuery)->where('status', '!=', 'hadir')->count(),
+        ];
+
+        $absensi = $filteredQuery
+            ->with(['mahasiswa.user', 'mahasiswa.kelas', 'sesiAbsensi.kelas'])
+            ->latest('waktu_absen')
+            ->orderByDesc('id')
+            ->paginate((int) ($data['per_page'] ?? 15))
+            ->withQueryString();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data absensi berhasil diambil.',
+            'data' => $absensi->items(),
+            'meta' => [
+                'current_page' => $absensi->currentPage(),
+                'last_page' => $absensi->lastPage(),
+                'per_page' => $absensi->perPage(),
+                'total' => $absensi->total(),
+                'from' => $absensi->firstItem(),
+                'to' => $absensi->lastItem(),
+            ],
+            'summary' => $summary,
+        ]);
+    }
+
     public function store(Request $request)
     {
         $data = $request->validate([

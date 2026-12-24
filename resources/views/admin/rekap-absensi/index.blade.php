@@ -170,6 +170,31 @@ body {
     font-size: 13px;
 }
 
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.filter-form input,
+.filter-form select,
+.filter-form button {
+    padding: 9px 12px;
+    border: 1px solid #3b304d;
+    border-radius: 8px;
+    background: #0f0b18;
+    color: #e3ddec;
+    font-size: 13px;
+}
+
+.filter-form button {
+    background: linear-gradient(100deg, #9333ea, #ec4899);
+    border-color: transparent;
+    cursor: pointer;
+    font-weight: bold;
+}
+
 .table-wrapper {
     width: 100%;
     overflow-x: auto;
@@ -331,19 +356,19 @@ td {
         <section class="stats">
             <div class="stat-card">
                 <p>Total Data Absensi</p>
-                <h2>{{ $jumlahAbsensi }}</h2>
+                <h2 id="stat-total">0</h2>
                 <small>Seluruh catatan kehadiran</small>
             </div>
 
             <div class="stat-card">
                 <p>Total Hadir</p>
-                <h2>{{ $jumlahHadir }}</h2>
+                <h2 id="stat-hadir">0</h2>
                 <small>Mahasiswa tercatat hadir</small>
             </div>
 
             <div class="stat-card">
                 <p>Selain Status Hadir</p>
-                <h2>{{ $jumlahTidakHadir }}</h2>
+                <h2 id="stat-tidak-hadir">0</h2>
                 <small>Catatan dengan status selain hadir</small>
             </div>
         </section>
@@ -352,6 +377,18 @@ td {
             <div class="content-header">
                 <h2>Daftar Riwayat Absensi</h2>
                 <p>Data absensi mahasiswa yang tersimpan di sistem Hadiriin.</p>
+
+                <form class="filter-form" id="filter-form">
+                    <input type="search" id="filter-search" placeholder="Cari nama atau NIM..." maxlength="100">
+                    <select id="filter-status">
+                        <option value="">Semua Status</option>
+                        <option value="hadir">Hadir</option>
+                        <option value="izin">Izin</option>
+                        <option value="sakit">Sakit</option>
+                        <option value="alpa">Alpa</option>
+                    </select>
+                    <button type="submit">Terapkan</button>
+                </form>
             </div>
 
             <div class="table-wrapper">
@@ -368,44 +405,187 @@ td {
                         </tr>
                     </thead>
 
-                    <tbody>
-                        @forelse ($daftarAbsensi as $index => $absen)
-                            <tr>
-                                <td>{{ $daftarAbsensi->firstItem() + $index }}</td>
-                                <td>{{ $absen->mahasiswa?->user?->name ?? '-' }}</td>
-                                <td>{{ $absen->mahasiswa?->nim ?? '-' }}</td>
-                                <td>{{ $absen->mahasiswa?->kelas?->nama_kelas ?? '-' }}</td>
-                                <td>{{ $absen->sesiAbsensi?->judul ?? '-' }}</td>
-                                <td>
-                                    {{ $absen->waktu_absen?->format('d/m/Y H:i') ?? '-' }}
-                                </td>
-                                <td>
-                                    @if ($absen->status === 'hadir')
-                                        <span class="status">Hadir</span>
-                                    @else
-                                        <span class="status status-other">
-                                            {{ ucfirst($absen->status) }}
-                                        </span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="7" class="empty">
-                                    Belum ada data absensi yang tercatat.
-                                </td>
-                            </tr>
-                        @endforelse
+                    <tbody id="absensi-tbody">
+                        <tr>
+                            <td colspan="7" class="empty">
+                                Memuat data absensi...
+                            </td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
 
-            <div class="pagination">
-                {{ $daftarAbsensi->links() }}
-            </div>
+            <div class="pagination" id="pagination"></div>
         </section>
 
     </main>
+
+    <script>
+        (function () {
+            const endpoint = "{{ url('/api/absensi') }}";
+            const loginUrl = "{{ route('login') }}";
+            const tbody = document.getElementById('absensi-tbody');
+            const pagination = document.getElementById('pagination');
+            const filterForm = document.getElementById('filter-form');
+            const filterSearch = document.getElementById('filter-search');
+            const filterStatus = document.getElementById('filter-status');
+            const filters = { search: '', status: '' };
+            let currentPage = 1;
+
+            function escapeHtml(value) {
+                return String(value ?? '-')
+                    .replaceAll('&', '&amp;')
+                    .replaceAll('<', '&lt;')
+                    .replaceAll('>', '&gt;')
+                    .replaceAll('"', '&quot;')
+                    .replaceAll("'", '&#039;');
+            }
+
+            function formatWaktu(value) {
+                if (!value) {
+                    return '-';
+                }
+
+                const date = new Date(value);
+                if (Number.isNaN(date.getTime())) {
+                    return '-';
+                }
+
+                const pad = (number) => String(number).padStart(2, '0');
+
+                return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+            }
+
+            function setSummary(summary) {
+                document.getElementById('stat-total').textContent = summary.total ?? 0;
+                document.getElementById('stat-hadir').textContent = summary.hadir ?? 0;
+                document.getElementById('stat-tidak-hadir').textContent = summary.tidak_hadir ?? 0;
+            }
+
+            function renderRows(rows, meta) {
+                if (!rows.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty">Belum ada data absensi yang tercatat.</td></tr>';
+                    return;
+                }
+
+                const start = (meta.from ?? 1) - 1;
+                tbody.innerHTML = rows.map((absen, index) => {
+                    const nama = escapeHtml(absen.mahasiswa?.user?.name);
+                    const nim = escapeHtml(absen.mahasiswa?.nim);
+                    const kelas = escapeHtml(absen.mahasiswa?.kelas?.nama_kelas);
+                    const judul = escapeHtml(absen.sesi_absensi?.judul);
+                    const waktu = escapeHtml(formatWaktu(absen.waktu_absen));
+                    const status = escapeHtml(absen.status);
+                    const statusClass = absen.status === 'hadir' ? 'status' : 'status status-other';
+                    const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
+
+                    return `
+                        <tr>
+                            <td>${start + index + 1}</td>
+                            <td>${nama}</td>
+                            <td>${nim}</td>
+                            <td>${kelas}</td>
+                            <td>${judul}</td>
+                            <td>${waktu}</td>
+                            <td><span class="${statusClass}">${statusLabel}</span></td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function renderPagination(meta) {
+                if (!meta || meta.last_page <= 1) {
+                    pagination.innerHTML = '';
+                    return;
+                }
+
+                let html = '<nav>';
+                html += meta.current_page > 1
+                    ? `<a href="#" data-page="${meta.current_page - 1}">‹ Sebelumnya</a>`
+                    : '<span>‹ Sebelumnya</span>';
+                html += `<span>Halaman ${meta.current_page} dari ${meta.last_page}</span>`;
+                html += meta.current_page < meta.last_page
+                    ? `<a href="#" data-page="${meta.current_page + 1}">Berikutnya ›</a>`
+                    : '<span>Berikutnya ›</span>';
+                html += '</nav>';
+                pagination.innerHTML = html;
+            }
+
+            async function loadAbsensi(page) {
+                currentPage = page;
+                tbody.innerHTML = '<tr><td colspan="7" class="empty">Memuat data absensi...</td></tr>';
+
+                const url = new URL(endpoint);
+                url.searchParams.set('page', page);
+                url.searchParams.set('per_page', 15);
+                if (filters.search) {
+                    url.searchParams.set('search', filters.search);
+                }
+                if (filters.status) {
+                    url.searchParams.set('status', filters.status);
+                }
+
+                try {
+                    const response = await fetch(url, {
+                        cache: 'no-store',
+                        credentials: 'same-origin',
+                        headers: { 'Accept': 'application/json' },
+                    });
+
+                    if (response.status === 401) {
+                        window.location.href = loginUrl;
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        let message = 'Gagal memuat data absensi.';
+                        try {
+                            const errorBody = await response.json();
+                            if (errorBody.message) {
+                                message = errorBody.message;
+                            }
+                        } catch (error) {
+                            // use default message
+                        }
+                        throw new Error(message);
+                    }
+
+                    const result = await response.json();
+                    setSummary(result.summary ?? {});
+                    renderRows(result.data ?? [], result.meta ?? {});
+                    renderPagination(result.meta);
+                } catch (error) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="empty">${escapeHtml(error.message || 'Gagal memuat data absensi.')}</td></tr>`;
+                    pagination.innerHTML = '';
+                }
+            }
+
+            pagination.addEventListener('click', function (event) {
+                const link = event.target.closest('a[data-page]');
+                if (!link) {
+                    return;
+                }
+
+                event.preventDefault();
+                loadAbsensi(Number(link.dataset.page) || 1);
+            });
+
+            filterForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                filters.search = filterSearch.value.trim();
+                filters.status = filterStatus.value;
+                loadAbsensi(1);
+            });
+
+            filterStatus.addEventListener('change', function () {
+                filters.search = filterSearch.value.trim();
+                filters.status = filterStatus.value;
+                loadAbsensi(1);
+            });
+
+            loadAbsensi(currentPage);
+        })();
+    </script>
 
 </body>
 </html>

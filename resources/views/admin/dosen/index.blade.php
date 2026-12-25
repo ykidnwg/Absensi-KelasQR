@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,59 +6,64 @@
     <title>Data Dosen - Hadiriin</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-[#0b090b] text-white min-h-screen">
+<body class="bg-[#F4F8FF] text-[#243B53] min-h-screen">
 
-    <aside class="fixed left-0 top-0 w-64 min-h-screen bg-[#190b17] border-r border-pink-900/30 p-6">
-        <h1 class="text-2xl font-bold mb-16">
-            Hadiri<span class="text-pink-500">in.</span>
+    <aside class="fixed left-0 top-0 w-64 min-h-screen bg-[#E5F0FF] border-r border-[#D5E5FA] p-6">
+        <h1 class="text-2xl font-bold mb-16 text-[#243B53]">
+            Hadiri<span class="text-[#4A90E2]">in.</span>
         </h1>
 
-        <p class="text-xs text-gray-500 mb-5">MENU UTAMA</p>
+        <p class="text-xs text-[#718096] mb-5">MENU UTAMA</p>
 
         <nav class="space-y-3">
-            <a href="{{ route('admin.dashboard') }}" class="block p-3 text-gray-400 hover:bg-pink-900/30 rounded-lg">Dashboard</a>
-            <a href="{{ route('admin.dosen.index') }}" class="block p-3 bg-pink-900/40 text-pink-400 rounded-lg">Data Dosen</a>
-            <a href="{{ route('admin.mahasiswa.index') }}" class="block p-3 text-gray-400 hover:bg-pink-900/30 rounded-lg">Data Mahasiswa</a>
-            <a href="{{ route('admin.kelas.index') }}" class="block p-3 text-gray-400 hover:bg-pink-900/30 rounded-lg">Data Kelas</a>
+            <a href="{{ route('admin.dashboard') }}" class="block p-3 text-[#52677D] hover:bg-[#D1E5FF] hover:text-[#2875C7] rounded-lg">Dashboard</a>
+
+            <a href="{{ route('admin.dosen.index') }}" class="block p-3 bg-[#D1E5FF] text-[#2875C7] rounded-lg font-semibold">Data Dosen</a>
+
+            <a href="{{ route('admin.mahasiswa.index') }}" class="block p-3 text-[#52677D] hover:bg-[#D1E5FF] hover:text-[#2875C7] rounded-lg">Data Mahasiswa</a>
+
+            <a href="{{ route('admin.kelas.index') }}" class="block p-3 text-[#52677D] hover:bg-[#D1E5FF] hover:text-[#2875C7] rounded-lg">Data Kelas</a>
         </nav>
     </aside>
 
     <main class="ml-64 p-9">
-        <div class="flex justify-between items-center mb-9">
+
+        <div class="flex justify-between items-center mb-9 flex-wrap gap-4">
             <div>
-                <h2 class="text-3xl font-bold">Data Dosen</h2>
-                <p class="text-gray-400 mt-2">Kelola seluruh akun dosen Hadiriin.</p>
+                <h2 class="text-3xl font-bold text-[#243B53]">Data Dosen</h2>
+                <p class="text-[#718096] mt-2">Kelola seluruh akun dosen Hadiriin.</p>
             </div>
 
             <a href="{{ route('admin.dosen.create') }}"
-               class="bg-pink-600 hover:bg-pink-500 px-5 py-3 rounded-xl font-semibold">
+               class="bg-[#4A90E2] hover:bg-[#347BCB] text-white px-5 py-3 rounded-xl font-semibold transition">
                 + Tambah Dosen
             </a>
         </div>
 
         @if(session('status'))
-            <div class="bg-green-900/40 border border-green-700 p-4 rounded-xl mb-5">
+            <div class="bg-[#E7F8EE] border border-[#B8E8CA] text-[#16834A] p-4 rounded-xl mb-5">
                 {{ session('status') }}
             </div>
         @endif
 
         @if($errors->any())
-            <div class="bg-red-900/40 border border-red-700 p-4 rounded-xl mb-5">
+            <div class="bg-[#FFF0F0] border border-[#F5C2C2] text-[#C43D3D] p-4 rounded-xl mb-5">
                 @foreach($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
             </div>
         @endif
 
-        <div class="bg-[#21151f] border border-pink-900/40 rounded-2xl overflow-hidden">
-            <div class="p-5 border-b border-pink-900/30">
-                <h3 class="font-bold text-lg">Daftar Dosen</h3>
-                <p class="text-sm text-gray-400 mt-1">Data akun dan jumlah kelas yang diampu.</p>
+        <div class="bg-white border border-[#E1EAF5] rounded-2xl overflow-hidden shadow-sm">
+
+            <div class="p-5 border-b border-[#E1EAF5]">
+                <h3 class="font-bold text-lg text-[#243B53]">Daftar Dosen</h3>
+                <p class="text-sm text-[#718096] mt-1">Data akun dan jumlah kelas yang diampu.</p>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left">
-                    <thead class="bg-[#301b2c] text-gray-300 text-sm">
+                    <thead class="bg-[#EAF3FF] text-[#52677D] text-sm">
                         <tr>
                             <th class="p-4">No.</th>
                             <th class="p-4">Nama Dosen</th>
@@ -68,23 +72,40 @@
                             <th class="p-4">Aksi</th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @forelse($daftarDosen as $index => $dosen)
-                            <tr class="border-t border-pink-900/20 hover:bg-pink-900/10">
-                                <td class="p-4">{{ $daftarDosen->firstItem() + $index }}</td>
-                                <td class="p-4">{{ $dosen->name }}</td>
-                                <td class="p-4">{{ $dosen->email }}</td>
-                                <td class="p-4">{{ $dosen->kelas_diampu_count }}</td>
+                            <tr class="border-t border-[#EAF0F7] hover:bg-[#F4F8FF] transition">
+                                <td class="p-4 text-[#52677D]">
+                                    {{ $daftarDosen->firstItem() + $index }}
+                                </td>
+
+                                <td class="p-4 font-semibold text-[#243B53]">
+                                    {{ $dosen->name }}
+                                </td>
+
+                                <td class="p-4 text-[#52677D]">
+                                    {{ $dosen->email }}
+                                </td>
+
+                                <td class="p-4 text-[#52677D]">
+                                    {{ $dosen->kelas_diampu_count }}
+                                </td>
+
                                 <td class="p-4 whitespace-nowrap">
                                     <a href="{{ route('admin.dosen.edit', $dosen) }}"
-                                       class="text-pink-400 hover:text-pink-300 mr-3">Edit</a>
+                                       class="text-[#347BCB] hover:text-[#1D5FA8] font-semibold mr-3">
+                                        Edit
+                                    </a>
 
                                     <form action="{{ route('admin.dosen.destroy', $dosen) }}"
-                                          method="POST" class="inline"
+                                          method="POST"
+                                          class="inline"
                                           onsubmit="return confirm('Yakin ingin menghapus dosen ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-red-400 hover:text-red-300">
+
+                                        <button type="submit" class="text-[#DC5151] hover:text-[#B83232] font-semibold">
                                             Hapus
                                         </button>
                                     </form>
@@ -92,7 +113,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="p-8 text-center text-gray-400">
+                                <td colspan="5" class="p-8 text-center text-[#718096]">
                                     Belum ada data dosen.
                                 </td>
                             </tr>
@@ -101,9 +122,10 @@
                 </table>
             </div>
 
-            <div class="p-5">
+            <div class="p-5 text-[#52677D]">
                 {{ $daftarDosen->links() }}
             </div>
+
         </div>
     </main>
 

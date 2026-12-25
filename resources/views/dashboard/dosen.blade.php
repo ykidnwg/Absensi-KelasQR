@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -17,8 +16,8 @@
         }
 
         body {
-            background: #100c12;
-            color: #fff;
+            background: #F4F8FF;
+            color: #243B53;
             min-height: 100vh;
         }
 
@@ -28,8 +27,8 @@
             position: fixed;
             left: 0;
             top: 0;
-            background: #171119;
-            border-right: 1px solid #30232f;
+            background: #E5F0FF;
+            border-right: 1px solid #D5E5FA;
             padding: 30px 20px;
         }
 
@@ -37,14 +36,15 @@
             font-size: 25px;
             font-weight: 800;
             margin-bottom: 55px;
+            color: #243B53;
         }
 
         .brand span {
-            color: #f43a9b;
+            color: #4A90E2;
         }
 
         .menu-title {
-            color: #827483;
+            color: #718096;
             font-size: 11px;
             margin-bottom: 15px;
             letter-spacing: 2px;
@@ -52,21 +52,21 @@
 
         .menu a {
             display: block;
-            color: #a99daa;
+            color: #64748B;
             text-decoration: none;
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 8px;
             font-size: 14px;
+            transition: 0.2s;
         }
 
         .menu a.active,
         .menu a:hover {
-            background: #382034;
-            color: #ff54ad;
+            background: #4A90E2;
+            color: #FFFFFF;
         }
 
-        /* Tombol Logout Dosen */
         .logout-form {
             margin-top: 15px;
             width: 100%;
@@ -76,20 +76,19 @@
             display: block;
             width: 100%;
             padding: 15px;
-            border: 1px solid #713052;
+            border: 1px solid #B7D3F5;
             border-radius: 10px;
-            background: #251a28;
-            color: #ff54ad;
+            background: #FFFFFF;
+            color: #4A90E2;
             font-size: 14px;
-            font-family: 'Inter', sans-serif;
             text-align: left;
             cursor: pointer;
-            transition: 0.3s;
+            transition: 0.2s;
         }
 
         .logout-button:hover {
-            background: #382034;
-            color: #fff;
+            background: #4A90E2;
+            color: #FFFFFF;
         }
 
         .main {
@@ -102,33 +101,37 @@
             justify-content: space-between;
             align-items: center;
             gap: 15px;
-            margin-bottom: 40px;
+            margin-bottom: 35px;
         }
 
         .topbar h1 {
             font-size: 27px;
+            color: #243B53;
         }
 
         .topbar p {
-            color: #968998;
+            color: #718096;
             font-size: 13px;
             margin-top: 8px;
         }
 
         .profile {
-            background: #251a28;
+            background: #DCEEFF;
             padding: 12px 18px;
             border-radius: 12px;
-            color: #ff54ad;
+            color: #367BC5;
             font-size: 13px;
+            font-weight: 600;
         }
 
         .welcome {
-            background: linear-gradient(120deg, #54203f, #251427);
-            border: 1px solid #713052;
+            background: linear-gradient(120deg, #4A90E2, #78B5F5);
+            border: 1px solid #79B5F0;
             border-radius: 18px;
-            padding: 30px;
-            margin-bottom: 30px;
+            padding: 32px;
+            margin-bottom: 28px;
+            color: #FFFFFF;
+            box-shadow: 0 8px 22px rgba(74, 144, 226, 0.12);
         }
 
         .welcome h2 {
@@ -137,9 +140,9 @@
         }
 
         .welcome p {
-            color: #e3c8d9;
+            color: #EDF6FF;
             font-size: 14px;
-            line-height: 1.7;
+            line-height: 1.8;
         }
 
         .stats {
@@ -149,25 +152,33 @@
         }
 
         .card {
-            background: #1b151e;
-            border: 1px solid #342637;
+            background: #FFFFFF;
+            border: 1px solid #E1EAF5;
             border-radius: 16px;
-            padding: 24px;
+            padding: 25px;
+            box-shadow: 0 5px 18px rgba(36, 59, 83, 0.04);
+            transition: 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(74, 144, 226, 0.09);
         }
 
         .card .label {
-            color: #a99daa;
+            color: #718096;
             font-size: 13px;
         }
 
         .card .number {
+            color: #243B53;
             font-size: 32px;
             font-weight: 800;
             margin-top: 20px;
         }
 
         .card .icon {
-            color: #ff54ad;
+            color: #4A90E2;
             font-size: 24px;
             margin-bottom: 12px;
         }
@@ -178,6 +189,7 @@
 
         .section h3 {
             font-size: 18px;
+            color: #243B53;
             margin-bottom: 15px;
         }
 
@@ -188,30 +200,38 @@
         }
 
         .class-card {
-            background: #1b151e;
-            border: 1px solid #342637;
+            background: #FFFFFF;
+            border: 1px solid #D5E5FA;
+            border-left: 4px solid #4A90E2;
             border-radius: 14px;
             padding: 22px;
+            box-shadow: 0 5px 18px rgba(36, 59, 83, 0.04);
+            transition: 0.2s;
+        }
+
+        .class-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(74, 144, 226, 0.09);
         }
 
         .class-card h4 {
-            color: #ff54ad;
+            color: #367BC5;
             font-size: 16px;
             margin-bottom: 12px;
         }
 
         .class-card p {
-            color: #a99daa;
+            color: #718096;
             font-size: 13px;
-            line-height: 1.8;
+            line-height: 1.9;
         }
 
         .empty {
-            background: #1b151e;
-            border: 1px solid #342637;
+            background: #FFFFFF;
+            border: 1px dashed #B7D3F5;
             border-radius: 14px;
             padding: 25px;
-            color: #a99daa;
+            color: #718096;
             font-size: 14px;
         }
 
@@ -281,7 +301,6 @@
                 ▣ Absensi Scan QR
             </a>
 
-            <!-- Tombol Logout Dosen -->
             <form action="{{ route('logout') }}" method="POST" class="logout-form">
                 @csrf
                 <button type="submit" class="logout-button">
@@ -305,7 +324,7 @@
         </header>
 
         <section class="welcome">
-            <h2>Halo, {{ auth()->user()->name }}! 👋</h2>
+            <h2>Halo, {{ auth()->user()->name }}!</h2>
             <p>
                 Selamat datang di Dashboard Dosen Hadiriin.
                 Pantau kelas yang kamu ampu dan aktivitas absensi

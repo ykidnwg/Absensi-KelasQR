@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,7 +6,6 @@
     <title>Rekap Absensi - Hadiriin</title>
 
     <style>
-        
 * {
     margin: 0;
     padding: 0;
@@ -16,8 +14,8 @@
 }
 
 body {
-    background: #0f0b18;
-    color: #f5f3fa;
+    background: #F4F8FF;
+    color: #243B53;
 }
 
 .sidebar {
@@ -26,24 +24,25 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    background: #171323;
-    color: white;
+    background: #E5F0FF;
+    color: #243B53;
     padding: 28px 18px;
-    border-right: 1px solid #30263f;
+    border-right: 1px solid #D5E5FA;
 }
 
 .brand {
     font-size: 25px;
     font-weight: bold;
     margin: 5px 10px 40px;
+    color: #4A90E2;
 }
 
 .brand span {
-    color: #ec4899;
+    color: #347BCB;
 }
 
 .menu-title {
-    color: #9b95aa;
+    color: #718096;
     font-size: 11px;
     margin: 20px 12px 12px;
     text-transform: uppercase;
@@ -54,16 +53,18 @@ body {
     display: block;
     padding: 13px 14px;
     margin-bottom: 7px;
-    color: #c9c4d4;
+    color: #52677D;
     text-decoration: none;
     border-radius: 9px;
     font-size: 14px;
+    transition: 0.2s;
 }
 
 .menu a:hover,
 .menu a.active {
-    background: linear-gradient(100deg, #9333ea, #ec4899);
-    color: white;
+    background: #D1E5FF;
+    color: #2875C7;
+    font-weight: bold;
 }
 
 .logout {
@@ -76,18 +77,24 @@ body {
 .logout button {
     width: 100%;
     padding: 12px;
-    border: 1px solid #51465f;
+    border: 1px solid #C5D8EF;
     border-radius: 9px;
-    background: transparent;
-    color: white;
+    background: #FFFFFF;
+    color: #52677D;
     cursor: pointer;
+    transition: 0.2s;
+}
+
+.logout button:hover {
+    background: #DCEEFF;
+    color: #2875C7;
 }
 
 .main {
     margin-left: 250px;
     padding: 35px;
     min-height: 100vh;
-    background: #0f0b18;
+    background: #F4F8FF;
 }
 
 .header {
@@ -101,17 +108,17 @@ body {
 .header h1 {
     font-size: 27px;
     margin-bottom: 8px;
-    color: #ffffff;
+    color: #243B53;
 }
 
 .header p {
-    color: #a49bb5;
+    color: #718096;
     font-size: 14px;
 }
 
 .admin-label {
-    background: #38203e;
-    color: #f472b6;
+    background: #DCEEFF;
+    color: #2875C7;
     padding: 10px 16px;
     border-radius: 30px;
     font-size: 13px;
@@ -127,28 +134,28 @@ body {
 
 .stat-card,
 .content-card {
-    background: #1b1628;
+    background: #FFFFFF;
     padding: 24px;
     border-radius: 15px;
-    border: 1px solid #30263f;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, .15);
+    border: 1px solid #E1EAF5;
+    box-shadow: 0 4px 18px rgba(60, 100, 150, 0.06);
 }
 
 .stat-card p {
-    color: #aaa1b9;
+    color: #718096;
     font-size: 13px;
     margin-bottom: 14px;
 }
 
 .stat-card h2 {
     font-size: 29px;
-    color: #ffffff;
+    color: #347BCB;
 }
 
 .stat-card small {
     display: block;
     margin-top: 8px;
-    color: #958ba7;
+    color: #8A9AAF;
 }
 
 .content-card {
@@ -162,11 +169,11 @@ body {
 .content-header h2 {
     font-size: 19px;
     margin-bottom: 7px;
-    color: #ffffff;
+    color: #243B53;
 }
 
 .content-header p {
-    color: #a49bb5;
+    color: #718096;
     font-size: 13px;
 }
 
@@ -178,21 +185,40 @@ body {
 }
 
 .filter-form input,
-.filter-form select,
-.filter-form button {
-    padding: 9px 12px;
-    border: 1px solid #3b304d;
+.filter-form select {
+    padding: 10px 12px;
+    border: 1px solid #D5E5FA;
     border-radius: 8px;
-    background: #0f0b18;
-    color: #e3ddec;
+    background: #F8FBFF;
+    color: #243B53;
     font-size: 13px;
+    outline: none;
+}
+
+.filter-form input:focus,
+.filter-form select:focus {
+    border-color: #4A90E2;
+    box-shadow: 0 0 0 2px #DCEEFF;
+}
+
+.filter-form input::placeholder {
+    color: #9AAFC4;
 }
 
 .filter-form button {
-    background: linear-gradient(100deg, #9333ea, #ec4899);
-    border-color: transparent;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #4A90E2;
+    color: #FFFFFF;
+    font-size: 13px;
     cursor: pointer;
     font-weight: bold;
+    transition: 0.2s;
+}
+
+.filter-form button:hover {
+    background: #347BCB;
 }
 
 .table-wrapper {
@@ -207,8 +233,8 @@ table {
 }
 
 th {
-    background: #282035;
-    color: #c4b5d8;
+    background: #EAF3FF;
+    color: #52677D;
     font-size: 12px;
     text-align: left;
     padding: 15px 12px;
@@ -217,9 +243,13 @@ th {
 
 td {
     padding: 16px 12px;
-    border-bottom: 1px solid #30263f;
+    border-bottom: 1px solid #EAF0F7;
     font-size: 13px;
-    color: #e3ddec;
+    color: #52677D;
+}
+
+tbody tr:hover {
+    background: #F4F8FF;
 }
 
 .status {
@@ -228,19 +258,19 @@ td {
     border-radius: 20px;
     font-size: 11px;
     font-weight: bold;
-    background: #16452f;
-    color: #86efac;
+    background: #E2F8EA;
+    color: #16834A;
 }
 
 .status-other {
-    background: #51212d;
-    color: #fda4af;
+    background: #FFF1D6;
+    color: #A66A0A;
 }
 
 .empty {
     text-align: center;
     padding: 40px 15px;
-    color: #a49bb5;
+    color: #718096;
 }
 
 .pagination {
@@ -260,10 +290,14 @@ td {
     padding: 8px 12px;
     margin: 2px;
     border-radius: 7px;
-    background: #38203e;
-    color: #f0abfc;
+    background: #DCEEFF;
+    color: #2875C7;
     text-decoration: none;
     font-size: 12px;
+}
+
+.pagination a:hover {
+    background: #C5DFFF;
 }
 
 @media (max-width: 768px) {
